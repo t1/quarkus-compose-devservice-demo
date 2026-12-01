@@ -159,27 +159,10 @@ the `s3.uri` that `S3` uses is composed from the port in the `application-dev.ya
 
 == Issues
 
-=== Dependency that defines a Dev Service https://github.com/quarkusio/quarkus/issues/48460[#48460]
+=== Dependency that activates Compose Dev Services https://github.com/quarkusio/quarkus/issues/48460[#48460]
 
-We have a dependency on `quarkus-jdbc-postgresql`, even though we don't use it in this demo; it's disabled.
-But we need some dependency with a Dev Service so the Compose Dev Services load at all:
-they are implemented in the `quarkus-devservices-deployment` artifact, which is only pulled into the deployment classpath by extensions that have Dev Services, like `quarkus-jdbc-postgresql`.
-
-[NOTE]
-====
-The downside is that the `postgresql` container would be started as well:
-it's not part of the compose network and won't get cleaned up by Ryuk!
-We avoid that by disabling its Dev Service in the `application.yaml`:
-
-[source,yaml]
-----
-quarkus:
-  datasource:
-    devservices:
-      enabled: false
-----
-
-Alternatives don't help: adding the tiny `io.quarkus:quarkus-devservices` runtime artifact is rejected by the Quarkus bootstrap,
-and swapping `postgresql` for `h2` doesn't load the compose file either,
-because `quarkus-jdbc-h2-deployment` only depends on `quarkus-datasource-deployment-spi`.
-====
+Compose Dev Services need the `quarkus-devservices` artifact on the classpath so the `compose.yaml` is loaded in dev and test mode.
+Since Quarkus 4.0 (https://github.com/quarkusio/quarkus/pull/49026[#49026]), `quarkus-devservices-deployment` depends on `quarkus-devservices`,
+so we can add the tiny `io.quarkus:quarkus-devservices` runtime artifact directly, without any extension that has its own Dev Service.
+(On Quarkus 3.x this was rejected by the bootstrap, which is why this demo previously used the unused `quarkus-jdbc-postgresql` dependency as a hack,
+with `quarkus.datasource.devservices.enabled: false` to avoid starting a `postgresql` container.)

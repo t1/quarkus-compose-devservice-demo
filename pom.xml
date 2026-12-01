@@ -47,8 +47,8 @@
 
         <dependency>
             <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-jdbc-postgresql</artifactId>
-            <!--we don't _use_ this dependency, it's only here so that the compose.yaml is loaded-->
+            <artifactId>quarkus-devservices</artifactId>
+            <!--only here so that the compose.yaml is loaded in dev and test mode-->
             <scope>runtime</scope>
         </dependency>
         <dependency>
